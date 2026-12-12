@@ -95,5 +95,14 @@ export default {
    */
   async scheduled(event, env, ctx) {
     ctx.waitUntil(handleCron(env));
+    // Thay cron riêng của tour-analytics-expiry: chỉ chạy ở lượt 01:00 UTC, lỗi bên đó không ảnh hưởng ping wp-cron.
+    const t = new Date(event.scheduledTime || Date.now());
+    if (env.TOUR_NOTIFY && t.getUTCHours() === 1 && t.getUTCMinutes() === 0) {
+      ctx.waitUntil(
+        env.TOUR_NOTIFY.runScheduled(event.scheduledTime)
+          .then((r) => console.log('Tour notify ok:', JSON.stringify(r)))
+          .catch((e) => console.error('Tour notify failed:', e?.message || e))
+      );
+    }
   },
 };

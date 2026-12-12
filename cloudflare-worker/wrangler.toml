@@ -30,8 +30,17 @@ id = "58e63c1fcf81455da218ffb72daa76d1"
 # -----------------------------------------------------------
 # Cron Triggers (Heartbeat - ping wp-cron các site khách)
 # -----------------------------------------------------------
+# Gói Free chỉ 5 cron/tài khoản → 1 lịch/ngày, 01:00 UTC = 08:00 giờ VN.
+# Lượt này cũng chạy thay cron của tour-analytics-expiry (báo hạn tour 360VR,
+# dự án 360vr-analytics) qua service binding TOUR_NOTIFY.
 [triggers]
-crons = ["*/10 * * * *"]   # Mỗi 10 phút
+crons = ["0 1 * * *"]
+
+# Báo hạn hosting tour + báo cáo tuần của tour-analytics-app (RPC, không public)
+[[services]]
+binding = "TOUR_NOTIFY"
+service = "tour-analytics-app"
+entrypoint = "NotificationService"
 
 # -----------------------------------------------------------
 # Environment Variables (Non-secret)
